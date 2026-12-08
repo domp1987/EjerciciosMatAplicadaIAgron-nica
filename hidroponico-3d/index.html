@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hidropónico NFT 3D</title>
-<meta name="claude:search" content="Modelo 3D interactivo de un sistema hidropónico NFT de cuatro niveles hecho con tubos de PVC sobre una estructura en A. Se puede girar, acercar y cambiar medidas como ancho, altura, profundidad, diámetro del tubo y número de huecos. Muestra plantas, balde con bomba y manguera, con su electrobomba sumergible, accesorios (tees, codos, adaptadores terminales, registros), lista de materiales y una tabla de medidas con una comprobación de la altura de bombeo.">
+<meta name="claude:search" content="Modelo 3D interactivo de un sistema hidropónico NFT de cuatro niveles hecho con tubos de PVC sobre una estructura en A. Se puede girar, acercar y cambiar medidas como ancho, altura, profundidad, diámetro del tubo y número de huecos. Muestra plantas, balde con bomba y manguera, con su electrobomba sumergible, accesorios (tees, codos, semicodos, adaptadores terminales, registros), lista de materiales y una tabla de medidas con una comprobación de la altura de bombeo.">
 <style>
 /* VOICE: práctico, de taller agrícola, claro para clase
    IDEA: ficha técnica de un montaje de PVC, como una lámina de construcción
@@ -92,7 +92,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <thead><tr><th>Material</th><th>Cantidad</th><th>Nota</th></tr></thead>
     <tbody id="bom"></tbody>
   </table>
-  <p id="bomnote" style="font-size:14px;color:var(--mute)">Cantidades contadas sobre el modelo; conviene comprobarlas contra el montaje real.</p>
+  <p id="bomnote" style="font-size:14px;color:var(--mute)">Todo el montaje va con adaptadores terminales, tees, codos y semicodos de ½". Las cantidades se cuentan sobre el modelo; conviene comprobarlas contra el montaje real.</p>
   <h2>Medidas usadas</h2>
   <table class="stack">
     <thead><tr><th>Elemento</th><th>Valor</th><th>Fuente</th></tr></thead>
@@ -138,6 +138,14 @@ function fit(g,c,others,kind){
   const r=P.pvc/2,hub=new THREE.Mesh(new THREE.SphereGeometry(r*1.32,16,12),mat.fit);hub.position.copy(c);g.add(hub);
   for(const o of others){const d=new THREE.Vector3().subVectors(o,c).normalize();
     const k=new THREE.Mesh(new THREE.CylinderGeometry(r*1.32,r*1.32,0.038,18),mat.fit);k.position.copy(c).addScaledVector(d,0.019);k.quaternion.setFromUnitVectors(Y,d);k.castShadow=true;g.add(k)}
+  // clasificar: codo (90°) o semicodo (45°); una tee cuyo ramal no llega a 90° lleva además un semicodo
+  const ds=others.map(o=>new THREE.Vector3().subVectors(o,c).normalize());
+  if(ds.length==2){kind=ds[0].dot(ds[1])<-0.5?'semicodo':'codo'}
+  else{
+    let best=[0,1],m=2;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const d=ds[i].dot(ds[j]);if(d<m){m=d;best=[i,j]}}
+    const br=ds[3-best[0]-best[1]];
+    if(m>-0.9||Math.abs(br.dot(ds[best[0]]))>0.35)cnt.semicodo=(cnt.semicodo||0)+1;
+  }
   cnt[kind]=(cnt[kind]||0)+1;
 }
 // adaptador terminal: tuerca hexagonal + cuerpo roscado que entra en la tapa
@@ -250,7 +258,7 @@ function build(){
     ['Profundidad de la base (hacia atrás)',fmt(D)+' m','ok'],
     ['Diagonal de la cruz en X (base)',fmt(Math.hypot(W,D-0.02))+' m','ok'],
     ['Diagonal trasera',fmt(Math.hypot(W,0.78*s))+' m','ok'],
-    ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','est'],
+    ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','ok'],
     ['Unión de la pata trasera',fmt(rearTop)+' m','est'],
     ['Diámetro del tubo de cultivo',({0.0635:'2"',0.0889:'3"',0.114:'4"'}[T]||'')+' ('+(T*1000).toFixed(0)+' mm)',T==0.0889?'ok':'est'],
     ['Huecos por tubo',N+' de 2" (51 mm)','ok'],
@@ -264,7 +272,8 @@ function build(){
     ['Tapón PVC 3"','8','2 por tubo'],
     ['Adaptador terminal ½"',cnt.term||0,'une el tapón con la estructura'],
     ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas y riostras'],
-    ['Codo PVC ½"',cnt.codo||0,'parte alta de los marcos'],
+    ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos'],
+    ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'uniones inclinadas: diagonales, riostras y pies'],
     ['Registro (llave de paso) ½"',cnt.reg||0,'3 derecha · 2 izquierda'],
     ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
     ['Canastilla de 2"',4*N,'una por hueco'],
