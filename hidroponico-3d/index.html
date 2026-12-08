@@ -246,12 +246,15 @@ function exportModel(kind){
   P.plants=keep;build();return txt;
 }
 window.exportModel=exportModel;
-function dl(kind){
+let dlx=null;try{window.claude&&window.claude.use&&window.claude.use("downloads").then(d=>{dlx=d}).catch(()=>{})}catch(e){}
+async function dl(kind){
+  const name='hidroponico.'+kind;
   try{
-    const blob=new Blob([exportModel(kind)],{type:'text/plain'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hidroponico.'+kind;document.body.appendChild(a);a.click();a.remove();
-    $('msg').textContent='Archivo generado (en milímetros). Si no se descargó, el visor lo bloquea: usa los archivos del repositorio.';
-  }catch(e){$('msg').textContent='No se pudo descargar aquí; usa los archivos .stl/.obj del repositorio.'}
+    const txt=exportModel(kind);
+    if(dlx){await dlx.save({filename:name,data:txt});$('msg').textContent='Archivo '+name+' generado (en milímetros, sin plantas).';return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    $('msg').textContent='Archivo '+name+' generado (en milímetros, sin plantas).';
+  }catch(e){$('msg').textContent='No se pudo guardar el archivo aquí; los archivos .stl y .obj también están en el repositorio.'}
 }
 $('stl').addEventListener('click',()=>dl('stl'));$('obj').addEventListener('click',()=>dl('obj'));
 build();
