@@ -53,12 +53,12 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
      tubo 4 ●╮
             │ ╰─ tee ── codo ─┐        ← la pata trasera cuelga de aquí
      tubo 3 ●                 │
-            │                 │  pata trasera (casi vertical)
+            │                 │  pata trasera (vertical)
      tubo 2 ●                 │
             │                 │
      tubo 1 ●─ tee            │
             │    ╲  riostra   │
-            │     ╲───────────● tee (mitad de la riostra)
+            │     ╲───────────● tee (cerca del pie trasero)
             │       travesaño ╲─── semicodo
    tee+semi ●─────lateral─────● tee+semi   (pata trasera corta)
    tee+semi ●  → X             ● tee+semi → X
@@ -68,7 +68,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 
 - **Pata delantera inclinada**: sube desde el piso inclinándose hacia atrás. Lleva las tees donde se conectan los 4 tubos de cultivo y los registros. En el lado derecho es el tubo de subida del agua; en el izquierdo, el de bajada.
 - **Riostra diagonal**: sale de la pata delantera a la altura del tubo de abajo (≈ 0,30 m) y baja hasta una pata trasera corta junto a la pared, donde llega con un semicodo.
-- **Pata trasera**: cuelga de un codo bajo el tubo superior, unida a la pata delantera con una tee, y baja casi vertical hasta apoyarse con una tee en la **mitad de la riostra**.
+- **Pata trasera**: cuelga de un codo bajo el tubo superior, unida a la pata delantera con una tee, y baja **vertical** hasta apoyarse con una tee sobre la riostra, en el punto donde la corta: queda más cerca del pie trasero que de la mitad.
 - **Pies** (las 4 patas): de abajo hacia arriba, **adaptador terminal de ½"** como pie → **tee** de donde sale el travesaño en X con un **semicodo de 45°** → **tee** de donde sale el travesaño lateral con su **semicodo**.
 
 ### Entre los dos marcos

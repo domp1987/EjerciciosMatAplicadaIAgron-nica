@@ -180,16 +180,18 @@ function build(){
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
-  const ya=0.30*s,zR=0.03,yRB=0.21,TBy=(ya+yRB)/2,TBz=(zAt(ya)+zR)/2,RTz=zAt(rearTop)-P.rearOff;
+  const ya=0.30*s,zR=0.03,yRB=0.21,RTz=Math.max(zAt(rearTop)-P.rearOff,zR+0.03);
+  // pata trasera VERTICAL (z constante): se apoya donde corta a la riostra, más cerca del pie trasero
+  const tB=Math.min(Math.max((zAt(ya)-RTz)/(zAt(ya)-zR),0),1),TBy=ya+(yRB-ya)*tB,TBz=RTz;
   const dHi=0.42*s+Math.sqrt(Math.max(1.35**2-W**2,0.01));
-  const rz=y=>RTz+(TBz-RTz)*(rearTop-y)/(rearTop-TBy);
+  const rz=y=>RTz;
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
     // Vista lateral (fotos): triángulo = pata delantera + base al piso + riostra diagonal
     // desde la pata delantera (altura del tubo inferior) hasta el pie trasero junto a la pared.
     // La pata trasera cuelga de un codo bajo el tubo superior y baja casi vertical hasta una tee sobre esa riostra.
     const F=V(x,0.044,D),BR=LP(ya),RB=V(x,yRB,zR),R0=V(x,0.044,zR);
-    // la pata trasera se apoya en la MITAD de la riostra diagonal
+    // la pata trasera baja vertical hasta una tee sobre la riostra diagonal
     const TB=V(x,TBy,TBz),RJ=LP(rearTop),RT=V(x,rearTop,RTz),RP=y=>V(x,y,rz(y));
     pipe(model,F,LP(top),r,mat.pvc);
     pipe(model,BR,RB,r,mat.pvc);pipe(model,RB,R0,r,mat.pvc);
