@@ -181,6 +181,7 @@ function build(){
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
   const ya=0.30*s,zR=0.03,yRB=0.21,TBy=(ya+yRB)/2,TBz=(zAt(ya)+zR)/2,RTz=zAt(rearTop)-P.rearOff;
+  const dHi=0.42*s+Math.sqrt(Math.max(1.35**2-W**2,0.01));
   const rz=y=>RTz+(TBz-RTz)*(rearTop-y)/(rearTop-TBy);
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
@@ -215,13 +216,13 @@ function build(){
     pipe(model,TS1,S1,r,mat.pvc);pipe(model,S1,S2,r,mat.pvc);pipe(model,S2,TS2,r,mat.pvc);
     fit(model,TS1,[LP(hs+0.1),LP(hs-0.1),S1],'tee');fit(model,TS2,[RB,R0,S2],'tee');
     fit(model,S1,[TS1,S2],'semicodo');fit(model,S2,[S1,TS2],'semicodo');
-    const dy=side<0?0.42*s:1.20*s;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?1.20*s:0.42*s,rz(side<0?1.20*s:0.42*s))],'tee');
+    const dy=side<0?0.42*s:dHi;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?dHi:0.42*s,rz(side<0?dHi:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
     vs.forEach(([vy,vm])=>valve(model,LP(vy),LP(vy+0.1),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
   }
   // diagonal trasera y cruz de la base
-  pipe(model,V(-W/2,0.42*s,rz(0.42*s)),V(W/2,1.20*s,rz(1.20*s)),r,mat.pvc);
+  pipe(model,V(-W/2,0.42*s,rz(0.42*s)),V(W/2,dHi,rz(dHi)),r,mat.pvc);
   // tubos de cultivo
   const R=T/2,Lt=L-0.035;
   ys.forEach(y=>{
@@ -279,7 +280,7 @@ function build(){
     ['Altura total (riser derecho)',fmt(H)+' m','ok'],
     ['Profundidad de la base (hacia atrás)',fmt(D)+' m','ok'],
     ['Diagonal de la cruz en X (base)',fmt(Math.hypot(W,D-0.02))+' m','ok'],
-    ['Diagonal trasera',fmt(Math.hypot(W,0.78*s))+' m','ok'],
+    ['Diagonal trasera',fmt(Math.hypot(W,dHi-0.42*s))+' m','ok'],
     ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','ok'],
     ['Unión de la pata trasera',fmt(rearTop)+' m','est'],
     ['Diámetro del tubo de cultivo',({0.0635:'2"',0.0889:'3"',0.114:'4"'}[T]||'')+' ('+(T*1000).toFixed(0)+' mm)',T==0.0889?'ok':'est'],
