@@ -108,7 +108,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const $=id=>document.getElementById(id);
 const fig=$('fig');
-const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.10,rearOff:0.07,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
+const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.10,rearOff:0.04,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
 const fmt=v=>v.toFixed(2).replace('.',',');
 
 const scene=new THREE.Scene();
@@ -180,44 +180,45 @@ function build(){
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
-  const ya=0.30*s,zR=0.03,yRB=0.21,RTz=Math.max(zAt(rearTop)-P.rearOff,zR+0.03);
-  // pata trasera VERTICAL (z constante): se apoya donde corta a la riostra, más cerca del pie trasero
-  const tB=Math.min(Math.max((zAt(ya)-RTz)/(zAt(ya)-zR),0),1),TBy=ya+(yRB-ya)*tB,TBz=RTz;
+  // esquina trasera del triángulo lateral (junto a la pared), sobre un terminal como pie
+  const ya=0.30*s,yC=0.07,zC=0.0,RTz=zAt(rearTop)-P.rearOff;
+  const zB=y=>zC+(zAt(ya)-zC)*(y-yC)/(ya-yC);              // riostra diagonal: z en función de la altura
+  const TBy=yC+(RTz-zC)*(ya-yC)/(zAt(ya)-zC),TBz=RTz;      // pata trasera VERTICAL: se apoya donde corta la riostra
   const dHi=0.42*s+Math.sqrt(Math.max(1.35**2-W**2,0.01));
   const rz=y=>RTz;
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
-    // Vista lateral (fotos): triángulo = pata delantera + base al piso + riostra diagonal
-    // desde la pata delantera (altura del tubo inferior) hasta el pie trasero junto a la pared.
-    // La pata trasera cuelga de un codo bajo el tubo superior y baja casi vertical hasta una tee sobre esa riostra.
-    const F=V(x,0.044,D),BR=LP(ya),RB=V(x,yRB,zR),R0=V(x,0.044,zR);
-    // la pata trasera baja vertical hasta una tee sobre la riostra diagonal
+    // Vista lateral (fotos): triángulo = pata delantera + travesaño lateral de la base + riostra diagonal.
+    // La riostra baja en diagonal desde la pata delantera (altura del tubo inferior) hasta la esquina trasera.
+    // La pata trasera cuelga de un codo bajo el tubo superior y baja vertical hasta una tee sobre la riostra.
+    const BP=y=>V(x,y,zB(y)),F=V(x,0.044,D),BR=LP(ya),C=V(x,yC,zC),C0=V(x,0.044,zC);
     const TB=V(x,TBy,TBz),RJ=LP(rearTop),RT=V(x,rearTop,RTz),RP=y=>V(x,y,rz(y));
     pipe(model,F,LP(top),r,mat.pvc);
-    pipe(model,BR,RB,r,mat.pvc);pipe(model,RB,R0,r,mat.pvc);
+    pipe(model,BR,C,r,mat.pvc);pipe(model,C,C0,r,mat.pvc);
     pipe(model,RJ,RT,r,mat.pvc);pipe(model,RT,TB,r,mat.pvc);
-    // pies: terminal ½" abajo, tee encima, de la tee un semicodo 45° y de ahí el travesaño (cruz de la base)
-    pie(model,x,zAt(0.044));pie(model,x,zR);
-    const hf=side<0?0.09:0.07,hr=side<0?0.07:0.09,TF=LP(hf),TR=V(x,hr,zR);
-    const SF=V(x-side*0.05,hf,zAt(hf)),SR=V(x-side*0.05,hr,zR);
+    // pies: terminal ½" bajo la pata delantera y bajo la esquina trasera
+    pie(model,x,zAt(0.044));pie(model,x,zC);
+    // travesaño lateral: tee en la pata delantera → semicodo → tubo hasta la esquina trasera
+    const hs=yC,TS1=LP(hs),S1=V(x,hs,zAt(hs)-0.045);
+    pipe(model,TS1,S1,r,mat.pvc);pipe(model,S1,C,r,mat.pvc);
+    fit(model,TS1,[LP(hs+0.1),F,S1],'tee');fit(model,S1,[TS1,C],'semicodo');
+    fit(model,C,[S1,BR,C0],'tee');
+    // cruz en X: tee en la pata delantera y tee sobre la riostra, cada una con su semicodo
+    const hf=side<0?0.16:0.13,hr=side<0?0.10:0.12,TF=LP(hf),TR=BP(hr);
+    const SF=V(x-side*0.05,hf,zAt(hf)),SR=V(x-side*0.05,hr,zB(hr));
+    const SFo=V(-x+side*0.05,side<0?0.12:0.10,zB(side<0?0.12:0.10)),SRo=V(-x+side*0.05,side<0?0.13:0.16,zAt(side<0?0.13:0.16));
     pipe(model,TF,SF,r,mat.pvc);pipe(model,TR,SR,r,mat.pvc);
-    fit(model,TF,[LP(hf+0.1),F,SF],'tee');fit(model,TR,[RB,R0,SR],'tee');
-    fit(model,SF,[TF,V(-x+side*0.05,hf,zR)],'semicodo');fit(model,SR,[TR,V(-x+side*0.05,hr,zAt(hr))],'semicodo');
-    if(side<0){pipe(model,SF,V(-x+side*0.05,hf,zR),r,mat.pvc);pipe(model,SR,V(-x+side*0.05,hr,zAt(hr)),r,mat.pvc)}
+    fit(model,TF,[LP(hf+0.1),LP(hf-0.1),SF],'tee');fit(model,TR,[BP(hr+0.1),BP(hr-0.05),SR],'tee');
+    fit(model,SF,[TF,SFo],'semicodo');fit(model,SR,[TR,SRo],'semicodo');
+    if(side<0){pipe(model,SF,SFo,r,mat.pvc);pipe(model,SR,SRo,r,mat.pvc)}
     // accesorios del marco
     if(side>0){const e=V(x+0.04,H+0.035,zAt(H));pipe(model,LP(H),e,r,mat.pvc);fit(model,LP(H),[LP(H-0.1),e],'codo')}
     else fit(model,LP(top),[LP(top-0.1),V(0,top,zAt(top))],'codo');
     ys.forEach((y,i)=>{if(side<0&&i==3)return;fit(model,LP(y),[LP(y+0.1),LP(y-0.1),V(0,y,zAt(y))],'tee')});
     fit(model,RJ,[LP(rearTop+0.1),LP(rearTop-0.1),RT],'tee');
     fit(model,RT,[RJ,TB],'codo');
-    fit(model,TB,[RT,BR,RB],'tee');
-    fit(model,BR,[LP(ya+0.1),LP(ya-0.1),RB],'tee');
-    fit(model,RB,[BR,R0],'semicodo');
-    // travesaño lateral (paralelo al lado) en la base: tee + semicodo en cada extremo
-    const hs=0.15,TS1=LP(hs),TS2=V(x,hs,zR),S1=V(x,hs,zAt(hs)-0.045),S2=V(x,hs,zR+0.045);
-    pipe(model,TS1,S1,r,mat.pvc);pipe(model,S1,S2,r,mat.pvc);pipe(model,S2,TS2,r,mat.pvc);
-    fit(model,TS1,[LP(hs+0.1),LP(hs-0.1),S1],'tee');fit(model,TS2,[RB,R0,S2],'tee');
-    fit(model,S1,[TS1,S2],'semicodo');fit(model,S2,[S1,TS2],'semicodo');
+    fit(model,TB,[RT,BR,C],'tee');
+    fit(model,BR,[LP(ya+0.1),LP(ya-0.1),C],'tee');
     const dy=side<0?0.42*s:dHi;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?dHi:0.42*s,rz(side<0?dHi:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[0.20*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];

@@ -26,7 +26,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Ancho entre ejes de los marcos | 1,16 m |
 | Profundidad de la base | 0,34 m |
 | Volumen de los tubos llenos | ≈ 21 L |
-| Tubería de ½" de la estructura | ≈ 11,3 m |
+| Tubería de ½" de la estructura | ≈ 11,4 m |
 
 ## Medidas
 
@@ -48,34 +48,38 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 
 ### Marco lateral (cada lado)
 
+Visto de lado, cada marco es un **triángulo**: pata delantera inclinada, travesaño lateral en la base y riostra diagonal que baja hasta la esquina trasera. La pata trasera es vertical y se apoya sobre la riostra.
+
 ```
             ┌─ codo (izq.) / sale la manguera (der.)
             │
-     tubo 4 ●╮
-            │ ╰─ tee ── codo ─┐        ← la pata trasera cuelga de aquí
-     tubo 3 ●                 │
-            │                 │  pata trasera (vertical)
-     tubo 2 ●                 │
-            │                 │
-     tubo 1 ●─ tee            │
-            │    ╲  riostra   │
-            │     ╲───────────● tee (cerca del pie trasero)
-            │       travesaño ╲─── semicodo
-   tee+semi ●─────lateral─────● tee+semi   (pata trasera corta)
-   tee+semi ●  → X             ● tee+semi → X
-   terminal ▀                  ▀ terminal
-   (frente)                     (pared)
+     tubo 4 ●
+            ●── tee ─ codo ─┐        ← la pata trasera cuelga de aquí
+     tubo 3 ●               │
+            │               │  pata trasera (vertical)
+     tubo 2 ●               │
+            │               │
+     tubo 1 ●               │
+            ●─ tee          │
+            │╲   riostra    │
+            │  ╲            │
+     tee+semi ●  → X  ╲─────● tee (sobre la riostra)
+            │      tee+semi → X ╲
+   tee+semi ●──── travesaño lateral ────● esquina trasera (tee + semicodo)
+   terminal ▀                           ▀ terminal
+   (frente)                              (pared)
 ```
 
-- **Pata delantera inclinada**: sube desde el piso inclinándose hacia atrás. Lleva las tees donde se conectan los 4 tubos de cultivo y los registros. En el lado derecho es el tubo de subida del agua; en el izquierdo, el de bajada.
-- **Riostra diagonal**: sale de la pata delantera a la altura del tubo de abajo (≈ 0,30 m) y baja hasta una pata trasera corta junto a la pared, donde llega con un semicodo.
-- **Pata trasera**: cuelga de un codo bajo el tubo superior, unida a la pata delantera con una tee, y baja **vertical** hasta apoyarse con una tee sobre la riostra, en el punto donde la corta: queda más cerca del pie trasero que de la mitad.
-- **Pies** (las 4 patas): de abajo hacia arriba, **adaptador terminal de ½"** como pie → **tee** de donde sale el travesaño en X con un **semicodo de 45°** → **tee** de donde sale el travesaño lateral con su **semicodo**.
+- **Pata delantera inclinada**: sube desde el piso inclinándose hacia atrás. Lleva las tees donde se conectan los 4 tubos de cultivo y los registros. En el lado derecho es el tubo de subida del agua.
+- **Riostra diagonal**: sale de la pata delantera con una tee a la altura del tubo de abajo (≈ 0,30 m) y baja **en diagonal** hasta la esquina trasera, junto a la pared. No hay poste vertical atrás: la riostra llega directo a la esquina.
+- **Esquina trasera**: une la riostra con el travesaño lateral (tee + semicodo) y lleva debajo un **adaptador terminal de ½"** como pie.
+- **Pata trasera**: cuelga de un codo bajo el tubo superior, unida a la pata delantera con una tee, y baja **vertical** hasta apoyarse con una tee sobre la riostra, cerca de la esquina trasera.
+- **Pie delantero**: de abajo hacia arriba, **adaptador terminal de ½"** → **tee** de donde sale el travesaño lateral con su **semicodo de 45°** → **tee** de donde sale el travesaño en X con su **semicodo**.
 
 ### Entre los dos marcos
 
-- **Cruz en "X" en la base**: dos travesaños de la pata delantera de un lado a la pata trasera del otro, saliendo de tee + semicodo. Están a alturas algo distintas (≈ 7 y 9 cm) para cruzarse sin chocar.
-- **Travesaños laterales**: uno por lado, paralelos, de la pata delantera a la trasera, a ≈ 15 cm del piso, con tee + semicodo en cada extremo.
+- **Cruz en "X" en la base**: dos travesaños que van de la pata delantera de un lado a la riostra del otro lado, cerca de su esquina trasera, cada extremo con tee + semicodo. Están a alturas algo distintas (≈ 10 a 16 cm) para cruzarse sin chocar.
+- **Travesaños laterales**: uno por lado, de la pata delantera a la esquina trasera, a ≈ 7 cm del piso, con tee + semicodo en la pata delantera; forman la base del triángulo.
 - **Diagonal trasera** (1,35 m): une las dos patas traseras, de abajo a la izquierda (≈ 0,42 m) a arriba a la derecha.
 
 ### Tubos de cultivo
@@ -102,9 +106,9 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Adaptador terminal ½" | 12 | 8 en los tapones + 4 como pies |
 | Tee PVC ½" | 24 | tubos, patas, riostras, travesaños y drenaje |
 | Codo PVC ½" (90°) | 5 | parte alta de los marcos y salida del drenaje a la caneca |
-| Semicodo PVC ½" (45°) | 12 | travesaños (en X y laterales), diagonales y riostras |
+| Semicodo PVC ½" (45°) | 14 | travesaños (en X y laterales), diagonales y riostras |
 | Registro (llave de paso de bola) ½" | 5 | 3 derecha · 2 izquierda |
-| Tubo PVC ½" | ≈ 11,3 m | 2 tubos de 6 m |
+| Tubo PVC ½" | ≈ 11,4 m | 2 tubos de 6 m |
 | Canastilla de 2" | 20 | una por hueco |
 | Electrobomba HJ-941 | 1 | 16 W · 800 L/h |
 | Manguera | ≈ 2 m | de la bomba a la parte alta |
