@@ -149,6 +149,13 @@ function fit(g,c,others,kind){
   cnt[kind]=(cnt[kind]||0)+1;
 }
 // adaptador terminal: tuerca hexagonal + cuerpo roscado que entra en la tapa
+// adaptador terminal de ½" como pie: cuerpo roscado y tuerca hexagonal apoyada en el piso
+function pie(g,x,z){
+  const r=P.pvc/2;
+  const hx=new THREE.Mesh(new THREE.CylinderGeometry(r*1.85,r*1.85,0.014,6),mat.fit);hx.position.set(x,0.007,z);hx.castShadow=true;g.add(hx);
+  const bd=new THREE.Mesh(new THREE.CylinderGeometry(r*1.35,r*1.35,0.03,18),mat.fit);bd.position.set(x,0.029,z);g.add(bd);
+  cnt.termPie=(cnt.termPie||0)+1;
+}
 function terminal(g,x,y,z,sd){
   const r=P.pvc/2;
   const hx=new THREE.Mesh(new THREE.CylinderGeometry(r*1.85,r*1.85,0.014,6),mat.fit);hx.rotation.z=Math.PI/2;hx.position.set(x+sd*0.007,y,z);g.add(hx);
@@ -174,29 +181,36 @@ function build(){
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
-  const ya=0.30*s,TBy=(ya+yb)/2,TBz=(zAt(ya)+0.02)/2,RTz=zAt(rearTop)-P.rearOff;
+  const ya=0.30*s,zR=0.03,yRB=0.13,TBy=(ya+yRB)/2,TBz=(zAt(ya)+zR)/2,RTz=zAt(rearTop)-P.rearOff;
   const rz=y=>RTz+(TBz-RTz)*(rearTop-y)/(rearTop-TBy);
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
     // Vista lateral (fotos): triángulo = pata delantera + base al piso + riostra diagonal
     // desde la pata delantera (altura del tubo inferior) hasta el pie trasero junto a la pared.
     // La pata trasera cuelga de un codo bajo el tubo superior y baja casi vertical hasta una tee sobre esa riostra.
-    const F=V(x,yb,D),R0=V(x,yb,0.02),BR=LP(ya);
+    const F=V(x,0.044,D),BR=LP(ya),RB=V(x,yRB,zR),R0=V(x,0.044,zR);
     // la pata trasera se apoya en la MITAD de la riostra diagonal
     const TB=V(x,TBy,TBz),RJ=LP(rearTop),RT=V(x,rearTop,RTz),RP=y=>V(x,y,rz(y));
     pipe(model,F,LP(top),r,mat.pvc);
-    pipe(model,F,R0,r,mat.pvc);pipe(model,BR,R0,r,mat.pvc);
+    pipe(model,BR,RB,r,mat.pvc);pipe(model,RB,R0,r,mat.pvc);
     pipe(model,RJ,RT,r,mat.pvc);pipe(model,RT,TB,r,mat.pvc);
+    // pies: terminal ½" abajo, tee encima, de la tee un semicodo 45° y de ahí el travesaño (cruz de la base)
+    pie(model,x,zAt(0.044));pie(model,x,zR);
+    const hf=side<0?0.09:0.07,hr=side<0?0.07:0.09,TF=LP(hf),TR=V(x,hr,zR);
+    const SF=V(x-side*0.05,hf,zAt(hf)),SR=V(x-side*0.05,hr,zR);
+    pipe(model,TF,SF,r,mat.pvc);pipe(model,TR,SR,r,mat.pvc);
+    fit(model,TF,[LP(hf+0.1),F,SF],'tee');fit(model,TR,[RB,R0,SR],'tee');
+    fit(model,SF,[TF,V(-x+side*0.05,hf,zR)],'semicodo');fit(model,SR,[TR,V(-x+side*0.05,hr,zAt(hr))],'semicodo');
+    if(side<0){pipe(model,SF,V(-x+side*0.05,hf,zR),r,mat.pvc);pipe(model,SR,V(-x+side*0.05,hr,zAt(hr)),r,mat.pvc)}
     // accesorios del marco
     if(side>0){const e=V(x+0.04,H+0.035,zAt(H));pipe(model,LP(H),e,r,mat.pvc);fit(model,LP(H),[LP(H-0.1),e],'codo')}
     else fit(model,LP(top),[LP(top-0.1),V(0,top,zAt(top))],'codo');
     ys.forEach((y,i)=>{if(side<0&&i==3)return;fit(model,LP(y),[LP(y+0.1),LP(y-0.1),V(0,y,zAt(y))],'tee')});
     fit(model,RJ,[LP(rearTop+0.1),LP(rearTop-0.1),RT],'tee');
     fit(model,RT,[RJ,TB],'codo');
-    fit(model,TB,[RT,BR,R0],'tee');
-    fit(model,BR,[LP(ya+0.1),LP(ya-0.1),R0],'tee');
-    fit(model,F,[LP(0.2),R0,V(-x,yb,0.02)],'tee');
-    fit(model,R0,[F,BR,V(-x,yb,D)],'tee');
+    fit(model,TB,[RT,BR,RB],'tee');
+    fit(model,BR,[LP(ya+0.1),LP(ya-0.1),RB],'tee');
+    fit(model,RB,[BR,R0],'semicodo');
     const dy=side<0?0.42*s:1.20*s;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?1.20*s:0.42*s,rz(side<0?1.20*s:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
@@ -204,8 +218,6 @@ function build(){
   }
   // diagonal trasera y cruz de la base
   pipe(model,V(-W/2,0.42*s,rz(0.42*s)),V(W/2,1.20*s,rz(1.20*s)),r,mat.pvc);
-  pipe(model,V(-W/2,yb+0.01,D),V(W/2,yb+0.01,0.02),r,mat.pvc);
-  pipe(model,V(W/2,yb+0.03,D),V(-W/2,yb+0.03,0.02),r,mat.pvc);
   // tubos de cultivo
   const R=T/2,Lt=L-0.035;
   ys.forEach(y=>{
@@ -276,10 +288,10 @@ function build(){
   const bom=[
     ['Tubo PVC 3" (cultivo)','4 × '+fmt(L)+' m','con '+N+' huecos de 2" cada uno'],
     ['Tapón PVC 3"','8','2 por tubo'],
-    ['Adaptador terminal ½"',cnt.term||0,'une el tapón con la estructura'],
-    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas y riostras'],
+    ['Adaptador terminal ½"',(cnt.term||0)+(cnt.termPie||0),(cnt.term||0)+' en los tapones + '+(cnt.termPie||0)+' como pies de las patas'],
+    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas, riostras y travesaños'],
     ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos'],
-    ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'uniones inclinadas: diagonales, riostras y pies'],
+    ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'salida de los travesaños en las patas, diagonales y riostras'],
     ['Registro (llave de paso de bola) ½"',cnt.reg||0,'3 derecha · 2 izquierda; roscado o soldado al tubo de ½"'],
     ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
     ['Canastilla de 2"',4*N,'una por hueco'],
