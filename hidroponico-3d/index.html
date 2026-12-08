@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hidropónico NFT 3D</title>
-<meta name="claude:search" content="Modelo 3D interactivo de un sistema hidropónico NFT de cuatro niveles hecho con tubos de PVC sobre una estructura en A. Se puede girar, acercar y cambiar medidas como ancho, altura, profundidad, diámetro del tubo y número de huecos. Muestra plantas, balde con bomba y manguera, con su electrobomba sumergible, y una tabla de medidas con una comprobación de la altura de bombeo.">
+<meta name="claude:search" content="Modelo 3D interactivo de un sistema hidropónico NFT de cuatro niveles hecho con tubos de PVC sobre una estructura en A. Se puede girar, acercar y cambiar medidas como ancho, altura, profundidad, diámetro del tubo y número de huecos. Muestra plantas, balde con bomba y manguera, con su electrobomba sumergible, accesorios (tees, codos, adaptadores terminales, registros), lista de materiales y una tabla de medidas con una comprobación de la altura de bombeo.">
 <style>
 /* VOICE: práctico, de taller agrícola, claro para clase
    IDEA: ficha técnica de un montaje de PVC, como una lámina de construcción
@@ -78,13 +78,21 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="btns">
       <button class="pri" id="stl">Descargar STL</button>
       <button id="obj">Descargar OBJ</button>
-      <button id="rv">Vista inicial</button>
+      <button id="rv">Vista 3/4</button>
+      <button id="vf">Frente</button>
+      <button id="vl">Lado</button>
     </div>
     <div id="msg"></div>
     <p id="hyd" style="font-size:14px;margin:8px 0 0"></p>
   </aside>
 </main>
 <section>
+  <h2>Lista de materiales</h2>
+  <table class="stack">
+    <thead><tr><th>Material</th><th>Cantidad</th><th>Nota</th></tr></thead>
+    <tbody id="bom"></tbody>
+  </table>
+  <p id="bomnote" style="font-size:14px;color:var(--mute)">Cantidades contadas sobre el modelo; conviene comprobarlas contra el montaje real.</p>
   <h2>Medidas usadas</h2>
   <table class="stack">
     <thead><tr><th>Elemento</th><th>Valor</th><th>Fuente</th></tr></thead>
@@ -100,7 +108,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const $=id=>document.getElementById(id);
 const fig=$('fig');
-const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.05,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
+const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.14,zRear:0.08,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
 const fmt=v=>v.toFixed(2).replace('.',',');
 
 const scene=new THREE.Scene();
@@ -117,13 +125,28 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.ShadowMaterial
 const grid=new THREE.GridHelper(4,20,0x999988,0xbbbbaa);grid.material.opacity=0.35;grid.material.transparent=true;scene.add(grid);
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.55},o));
-const mat={pvc:M(0xf6f6f2),tube:M(0xb7a66a),cap:M(0xe8d9a0),hole:M(0x1a1a14),red:M(0xe0421b),blue:M(0x2a63d6),leaf:M(0x5fae3e,{flatShading:true}),leaf2:M(0x8bcf5a,{flatShading:true}),cup:M(0x2b2b2b),bucket:M(0xf2f2f2,{side:THREE.DoubleSide}),band:M(0x2a4fa8),water:M(0x5aa7c9,{transparent:true,opacity:0.8}),hose:M(0x8a1f1f)};
+const mat={pvc:M(0xf6f6f2),fit:M(0xffffff,{roughness:0.35}),tube:M(0xb7a66a),cap:M(0xe8d9a0),hole:M(0x1a1a14),red:M(0xe0421b),blue:M(0x2a63d6),leaf:M(0x5fae3e,{flatShading:true}),leaf2:M(0x8bcf5a,{flatShading:true}),cup:M(0x2b2b2b),bucket:M(0xf2f2f2,{side:THREE.DoubleSide}),band:M(0x2a4fa8),water:M(0x5aa7c9,{transparent:true,opacity:0.8}),hose:M(0x8a1f1f)};
 
 let model=null,pvcLen=0;
 const Y=new THREE.Vector3(0,1,0);
 function pipe(g,a,b,r,m,count=true){const d=new THREE.Vector3().subVectors(b,a),L=d.length();const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,18),m);o.position.copy(a).add(b).multiplyScalar(0.5);o.quaternion.setFromUnitVectors(Y,d.normalize());o.castShadow=true;g.add(o);if(count)pvcLen+=L;return o}
 function joint(g,p,r,m=mat.pvc){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.copy(p);o.castShadow=true;g.add(o)}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+let cnt={};
+// accesorio: núcleo + una boca (socket) hacia cada tubo que llega
+function fit(g,c,others,kind){
+  const r=P.pvc/2,hub=new THREE.Mesh(new THREE.SphereGeometry(r*1.32,16,12),mat.fit);hub.position.copy(c);g.add(hub);
+  for(const o of others){const d=new THREE.Vector3().subVectors(o,c).normalize();
+    const k=new THREE.Mesh(new THREE.CylinderGeometry(r*1.32,r*1.32,0.038,18),mat.fit);k.position.copy(c).addScaledVector(d,0.019);k.quaternion.setFromUnitVectors(Y,d);k.castShadow=true;g.add(k)}
+  cnt[kind]=(cnt[kind]||0)+1;
+}
+// adaptador terminal: tuerca hexagonal + cuerpo roscado que entra en la tapa
+function terminal(g,x,y,z,sd){
+  const r=P.pvc/2;
+  const hx=new THREE.Mesh(new THREE.CylinderGeometry(r*1.85,r*1.85,0.014,6),mat.fit);hx.rotation.z=Math.PI/2;hx.position.set(x+sd*0.007,y,z);g.add(hx);
+  const bd=new THREE.Mesh(new THREE.CylinderGeometry(r*1.35,r*1.35,0.03,18),mat.fit);bd.rotation.z=Math.PI/2;bd.position.set(x+sd*0.029,y,z);g.add(bd);
+  cnt.term=(cnt.term||0)+1;
+}
 
 function valve(g,x,y,z,m,side){
   const b=new THREE.Mesh(new THREE.CylinderGeometry(P.pvc*0.9,P.pvc*0.9,0.05,16),mat.pvc);b.position.set(x,y,z);g.add(b);
@@ -133,33 +156,38 @@ function valve(g,x,y,z,m,side){
 
 function build(){
   if(model){scene.remove(model);model.traverse(o=>{o.geometry&&o.geometry.dispose()})}
-  model=new THREE.Group();pvcLen=0;
+  model=new THREE.Group();pvcLen=0;cnt={};
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
   for(const side of[-1,1]){
-    const x=side*W/2,top=side>0?H:ys[3];
-    // pata delantera inclinada (es también tubería de agua)
-    pipe(model,V(x,yb,D),V(x,top,zAt(top)),r,mat.pvc);
-    joint(model,V(x,top,zAt(top)),r*1.35);
-    // pata trasera vertical + unión superior
-    pipe(model,V(x,yb,0.02),V(x,rearTop,0.02),r,mat.pvc);
-    pipe(model,V(x,rearTop,0.02),V(x,rearTop,zAt(rearTop)),r,mat.pvc);
-    joint(model,V(x,rearTop,0.02),r*1.35);joint(model,V(x,rearTop,zAt(rearTop)),r*1.45);
-    // base lateral y riostra
-    pipe(model,V(x,yb,D),V(x,yb,0.02),r,mat.pvc);
-    joint(model,V(x,yb,D),r*1.4);joint(model,V(x,yb,0.02),r*1.4);
-    const bm=V(x,yb,D*0.42),ya=0.30*s;
-    pipe(model,bm,V(x,ya,zAt(ya)),r,mat.pvc);joint(model,bm,r*1.4);joint(model,V(x,ya,zAt(ya)),r*1.4);
-    // codo del riser derecho (entrada de la manguera)
-    if(side>0){pipe(model,V(x,H,zAt(H)),V(x+0.04,H+0.035,zAt(H)),r,mat.pvc)}
-    // llaves
+    const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
+    // Vista lateral (fotos): triángulo = pata delantera + base al piso + riostra diagonal
+    // desde la pata delantera (altura del tubo inferior) hasta el pie trasero junto a la pared.
+    // La pata trasera cuelga de un codo bajo el tubo superior y baja casi vertical hasta una tee sobre esa riostra.
+    const zr=P.zRear,F=V(x,yb,D),R0=V(x,yb,0.02),ya=0.30*s,BR=LP(ya);
+    const tq=(zAt(ya)-zr)/(zAt(ya)-0.02),TB=V(x,ya+(yb-ya)*tq,zr);
+    const RJ=LP(rearTop),RT=V(x,rearTop,zr);
+    pipe(model,F,LP(top),r,mat.pvc);
+    pipe(model,F,R0,r,mat.pvc);pipe(model,BR,R0,r,mat.pvc);
+    pipe(model,RJ,RT,r,mat.pvc);pipe(model,RT,TB,r,mat.pvc);
+    // accesorios del marco
+    if(side>0){const e=V(x+0.04,H+0.035,zAt(H));pipe(model,LP(H),e,r,mat.pvc);fit(model,LP(H),[LP(H-0.1),e],'codo')}
+    else fit(model,LP(top),[LP(top-0.1),V(0,top,zAt(top))],'codo');
+    ys.forEach((y,i)=>{if(side<0&&i==3)return;fit(model,LP(y),[LP(y+0.1),LP(y-0.1),V(0,y,zAt(y))],'tee')});
+    fit(model,RJ,[LP(rearTop+0.1),LP(rearTop-0.1),RT],'tee');
+    fit(model,RT,[RJ,TB],'codo');
+    fit(model,TB,[RT,BR,R0],'tee');
+    fit(model,BR,[LP(ya+0.1),LP(ya-0.1),R0],'tee');
+    fit(model,F,[LP(0.2),R0,V(-x,yb,0.02)],'tee');
+    fit(model,R0,[F,BR,V(-x,yb,D)],'tee');
+    const dy=side<0?0.42*s:1.20*s;fit(model,V(x,dy,zr),[V(x,dy+0.1,zr),V(x,dy-0.1,zr),V(-x,side<0?1.20*s:0.42*s,zr)],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
-    vs.forEach(([vy,vm])=>valve(model,x,vy,zAt(vy),vm,side));
+    vs.forEach(([vy,vm])=>valve(model,x,vy,zAt(vy),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
   }
   // diagonal trasera y cruz de la base
-  pipe(model,V(-W/2,0.42*s,0.02),V(W/2,1.20*s,0.02),r,mat.pvc);
+  pipe(model,V(-W/2,0.42*s,P.zRear),V(W/2,1.20*s,P.zRear),r,mat.pvc);
   pipe(model,V(-W/2,yb+0.01,D),V(W/2,yb+0.01,0.02),r,mat.pvc);
   pipe(model,V(W/2,yb+0.03,D),V(-W/2,yb+0.03,0.02),r,mat.pvc);
   // tubos de cultivo
@@ -169,7 +197,7 @@ function build(){
     const t=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Lt,40),mat.tube);t.rotation.z=Math.PI/2;t.position.set(0,y,z);t.castShadow=true;model.add(t);
     for(const sd of[-1,1]){
       const c=new THREE.Mesh(new THREE.CylinderGeometry(R*1.08,R*1.08,0.035,40),mat.cap);c.rotation.z=Math.PI/2;c.position.set(sd*(Lt/2),y,z);model.add(c);
-      pipe(model,V(sd*W/2,y,z),V(sd*(Lt/2+0.017),y,z),r,mat.pvc);joint(model,V(sd*W/2,y,z),r*1.45);
+      pipe(model,V(sd*W/2,y,z),V(sd*(Lt/2+0.017),y,z),r,mat.pvc);terminal(model,sd*(Lt/2+0.017),y,z,sd);
     }
     for(let k=0;k<N;k++){
       const hx=-Lt/2+Lt*(k+0.5)/N;
@@ -202,7 +230,7 @@ function build(){
     const cv=new THREE.CatmullRomCurve3([V(bx+0.01,0.12,bz),V(bx,0.30,bz),V(bx+0.02,0.5,bz),V(W/2+0.14,H*0.9,zAt(H)+0.03),V(W/2+0.06,H+0.06,zAt(H)),V(W/2+0.04,H+0.04,zAt(H))]);
     model.add(new THREE.Mesh(new THREE.TubeGeometry(cv,80,0.007,10),mat.hose));
     // retorno al balde desde la parte baja del lado derecho
-    const ry=ys[0]-0.2*s;pipe(model,V(W/2,ry,zAt(ry)),V(bx-0.06,ry,bz),r*0.9,mat.pvc,false);
+    const ry=ys[0]-0.2*s;pipe(model,V(W/2,ry,zAt(ry)),V(bx-0.06,ry,bz),r*0.9,mat.pvc,false);fit(model,V(W/2,ry,zAt(ry)),[V(W/2,ry+0.1,zAt(ry+0.1)),V(W/2,ry-0.1,zAt(ry-0.1)),V(bx-0.06,ry,bz)],'tee');
   }
   scene.add(model);
   // indicadores
@@ -228,6 +256,21 @@ function build(){
     ['PVC de la estructura','½" (21 mm)','ok'],
     ['Electrobomba sumergible','HJ-941 · 16 W · 110–120 V · 800 L/h · H máx 1,3 m','ok'],
   ];
+  const len=pvcLen,b6=Math.ceil(len/6);
+  const bom=[
+    ['Tubo PVC 3" (cultivo)','4 × '+fmt(L)+' m','con '+N+' huecos de 2" cada uno'],
+    ['Tapón PVC 3"','8','2 por tubo'],
+    ['Adaptador terminal ½"',cnt.term||0,'une el tapón con la estructura'],
+    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas y riostras'],
+    ['Codo PVC ½"',cnt.codo||0,'parte alta de los marcos'],
+    ['Registro (llave de paso) ½"',cnt.reg||0,'3 derecha · 2 izquierda'],
+    ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
+    ['Canastilla de 2"',4*N,'una por hueco'],
+    ['Electrobomba HJ-941','1','16 W · 800 L/h'],
+    ['Manguera','≈ 2 m','de la bomba a la parte alta'],
+    ['Balde','1','depósito de solución nutritiva'],
+  ];
+  $('bom').innerHTML=bom.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
   $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td><span class="tag ${r[2]}">${r[2]=='ok'?'según fotos':'estimada'}</span></td></tr>`).join('');
 }
 
@@ -240,6 +283,9 @@ $('T').addEventListener('change',e=>{P.T=+e.target.value;build()});
 $('pl').addEventListener('change',e=>{P.plants=e.target.checked;build()});
 $('bk').addEventListener('change',e=>{P.bucket=e.target.checked;build()});
 $('rv').addEventListener('click',home);
+const view=(px,py,pz)=>{cam.position.set(px,py,pz);ctl.target.set(0,0.75,0.17);ctl.update()};
+$('vf').addEventListener('click',()=>view(0,0.8,3.6));
+$('vl').addEventListener('click',()=>view(3.4,0.8,0.17));
 
 function exportModel(kind){
   // exporta en milímetros, sin plantas
