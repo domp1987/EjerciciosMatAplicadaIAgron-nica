@@ -108,7 +108,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const $=id=>document.getElementById(id);
 const fig=$('fig');
-const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.14,zRear:0.08,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
+const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.10,rearOff:0.07,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
 const fmt=v=>v.toFixed(2).replace('.',',');
 
 const scene=new THREE.Scene();
@@ -160,14 +160,16 @@ function build(){
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
+  const ya=0.30*s,TBy=(ya+yb)/2,TBz=(zAt(ya)+0.02)/2,RTz=zAt(rearTop)-P.rearOff;
+  const rz=y=>RTz+(TBz-RTz)*(rearTop-y)/(rearTop-TBy);
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
     // Vista lateral (fotos): triángulo = pata delantera + base al piso + riostra diagonal
     // desde la pata delantera (altura del tubo inferior) hasta el pie trasero junto a la pared.
     // La pata trasera cuelga de un codo bajo el tubo superior y baja casi vertical hasta una tee sobre esa riostra.
-    const zr=P.zRear,F=V(x,yb,D),R0=V(x,yb,0.02),ya=0.30*s,BR=LP(ya);
-    const tq=(zAt(ya)-zr)/(zAt(ya)-0.02),TB=V(x,ya+(yb-ya)*tq,zr);
-    const RJ=LP(rearTop),RT=V(x,rearTop,zr);
+    const F=V(x,yb,D),R0=V(x,yb,0.02),BR=LP(ya);
+    // la pata trasera se apoya en la MITAD de la riostra diagonal
+    const TB=V(x,TBy,TBz),RJ=LP(rearTop),RT=V(x,rearTop,RTz),RP=y=>V(x,y,rz(y));
     pipe(model,F,LP(top),r,mat.pvc);
     pipe(model,F,R0,r,mat.pvc);pipe(model,BR,R0,r,mat.pvc);
     pipe(model,RJ,RT,r,mat.pvc);pipe(model,RT,TB,r,mat.pvc);
@@ -181,13 +183,13 @@ function build(){
     fit(model,BR,[LP(ya+0.1),LP(ya-0.1),R0],'tee');
     fit(model,F,[LP(0.2),R0,V(-x,yb,0.02)],'tee');
     fit(model,R0,[F,BR,V(-x,yb,D)],'tee');
-    const dy=side<0?0.42*s:1.20*s;fit(model,V(x,dy,zr),[V(x,dy+0.1,zr),V(x,dy-0.1,zr),V(-x,side<0?1.20*s:0.42*s,zr)],'tee');
+    const dy=side<0?0.42*s:1.20*s;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?1.20*s:0.42*s,rz(side<0?1.20*s:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
     vs.forEach(([vy,vm])=>valve(model,x,vy,zAt(vy),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
   }
   // diagonal trasera y cruz de la base
-  pipe(model,V(-W/2,0.42*s,P.zRear),V(W/2,1.20*s,P.zRear),r,mat.pvc);
+  pipe(model,V(-W/2,0.42*s,rz(0.42*s)),V(W/2,1.20*s,rz(1.20*s)),r,mat.pvc);
   pipe(model,V(-W/2,yb+0.01,D),V(W/2,yb+0.01,0.02),r,mat.pvc);
   pipe(model,V(W/2,yb+0.03,D),V(-W/2,yb+0.03,0.02),r,mat.pvc);
   // tubos de cultivo
