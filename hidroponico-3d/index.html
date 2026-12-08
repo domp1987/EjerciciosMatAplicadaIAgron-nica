@@ -247,7 +247,7 @@ function build(){
     }
   });
   // balde (caneca) junto a la pata derecha
-  const bh=0.27,bx=W/2+0.21,bz=zAt(0.2)+0.11;
+  const bh=0.29,bx=W/2+0.21,bz=zAt(0.2)+0.11;
   // drenaje: tee en la pata derecha (antes del registro azul) → tramo de tubo → codo hacia abajo que desemboca en la caneca
   const ry=0.31*s,DT=V(W/2,ry,zAt(ry)),DE=V(bx-0.09,ry,bz-0.05),DO=V(bx-0.09,bh-0.03,bz-0.05);
   pipe(model,DT,DE,r,mat.pvc);pipe(model,DE,DO,r,mat.pvc);
@@ -294,6 +294,7 @@ function build(){
     ['Huecos por tubo',N+' de 2" (51 mm)','ok'],
     ['Registros (llaves de paso)','3 a la derecha · 2 a la izquierda','ok'],
     ['PVC de la estructura','½" (21 mm)','ok'],
+    ['Caneca (depósito)','29 cm de alta','ok'],
     ['Electrobomba sumergible','HJ-941 · 16 W · 110–120 V · 800 L/h · H máx 1,3 m','ok'],
   ];
   const len=pvcLen,b6=Math.ceil(len/6);

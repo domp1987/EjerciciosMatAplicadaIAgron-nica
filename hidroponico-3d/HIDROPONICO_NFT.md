@@ -41,6 +41,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Diagonal trasera | 1,35 m | medido |
 | Altura de los tubos (eje), de abajo arriba | 0,36 · 0,73 · 1,10 · 1,48 m | estimada de las fotos |
 | Ancho entre ejes de los marcos | 1,16 m | calculado (cuadra con la X de 1,21 m y la base de 0,34 m) |
+| Caneca (depósito) | 29 cm de alta | medido |
 | Unión de la pata trasera con la delantera | ≈ 1,27 m | estimada de las fotos |
 
 ## Estructura
@@ -86,7 +87,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 ## Sistema hidráulico
 
 - **Electrobomba sumergible PUMPOWER HJ-941**: 110–120 V / 60 Hz, 16 W, caudal máximo 800 L/h, altura máxima 1,3 m, IPX8.
-- La bomba va en el **balde (caneca)**, que está en el piso junto a la pata derecha. La **manguera** sube hasta la parte alta del tubo vertical derecho.
+- La bomba va en el **balde (caneca)** de 29 cm de alto, que está en el piso junto a la pata derecha. La **manguera** sube hasta la parte alta del tubo vertical derecho.
 - **Registros (llaves de paso de bola) de ½"**: 3 en el lado derecho (bajo el tubo superior, entre los tubos 1 y 2 y abajo del todo) y 2 en el izquierdo (bajo el tubo 3 y abajo del todo). Regulan el paso de agua a cada nivel y el vaciado.
 - **Drenaje a la caneca**: en la pata derecha, justo encima del registro de abajo, hay una **tee**; de ella sale un **tramo corto de tubo de ½"** y luego un **codo** que apunta hacia abajo y desemboca en la caneca.
 - El agua entra a cada tubo desde la pata derecha. El recorrido completo dentro de los tubos se dedujo de las fotos; conviene confirmarlo.
@@ -107,7 +108,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Canastilla de 2" | 20 | una por hueco |
 | Electrobomba HJ-941 | 1 | 16 W · 800 L/h |
 | Manguera | ≈ 2 m | de la bomba a la parte alta |
-| Balde | 1 | depósito de solución nutritiva |
+| Balde (caneca) | 1 | 29 cm de alta; depósito de solución nutritiva |
 
 Las cantidades de accesorios se contaron sobre el modelo; conviene comprobarlas contra el montaje real.
 
