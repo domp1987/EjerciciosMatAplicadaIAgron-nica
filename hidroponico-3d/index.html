@@ -220,7 +220,7 @@ function build(){
     fit(model,S1,[TS1,S2],'semicodo');fit(model,S2,[S1,TS2],'semicodo');
     const dy=side<0?0.42*s:dHi;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?dHi:0.42*s,rz(side<0?dHi:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
-    const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
+    const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[0.20*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
     vs.forEach(([vy,vm])=>valve(model,LP(vy),LP(vy+0.1),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
   }
   // diagonal trasera y cruz de la base
@@ -246,13 +246,19 @@ function build(){
       }
     }
   });
+  // balde (caneca) junto a la pata derecha
+  const bh=0.27,bx=W/2+0.21,bz=zAt(0.2)+0.11;
+  // drenaje: tee en la pata derecha (antes del registro azul) → tramo de tubo → codo hacia abajo que desemboca en la caneca
+  const ry=0.31*s,DT=V(W/2,ry,zAt(ry)),DE=V(bx-0.09,ry,bz-0.05),DO=V(bx-0.09,bh-0.03,bz-0.05);
+  pipe(model,DT,DE,r,mat.pvc);pipe(model,DE,DO,r,mat.pvc);
+  fit(model,DT,[V(W/2,ry+0.1,zAt(ry+0.1)),V(W/2,ry-0.1,zAt(ry-0.1)),DE],'tee');
+  fit(model,DE,[DT,DO],'codo');
   // balde, bomba y manguera
   if(P.bucket){
-    const bx=W/2+0.28,bz=D-0.05,bh=0.36;
     const b=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.13,bh,40,1,true),mat.bucket);b.position.set(bx,bh/2,bz);b.castShadow=true;model.add(b);
     const bot=new THREE.Mesh(new THREE.CircleGeometry(0.13,40),mat.bucket);bot.rotation.x=-Math.PI/2;bot.position.set(bx,0.002,bz);model.add(bot);
-    const bd=new THREE.Mesh(new THREE.CylinderGeometry(0.146,0.141,0.06,40,1,true),mat.band);bd.position.set(bx,0.16,bz);model.add(bd);
-    const w=new THREE.Mesh(new THREE.CircleGeometry(0.142,40),mat.water);w.rotation.x=-Math.PI/2;w.position.set(bx,0.24,bz);model.add(w);
+    const bd=new THREE.Mesh(new THREE.CylinderGeometry(0.146,0.141,0.05,40,1,true),mat.band);bd.position.set(bx,0.12,bz);model.add(bd);
+    const w=new THREE.Mesh(new THREE.CircleGeometry(0.142,40),mat.water);w.rotation.x=-Math.PI/2;w.position.set(bx,bh*0.7,bz);model.add(w);
     // electrobomba sumergible HJ-941 (cuerpo, filtro, patas y salida)
     const pm=M(0x1e1e1e),pg=new THREE.Group();
     const body=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.07,0.06),pm);body.position.y=0.045;pg.add(body);
@@ -265,7 +271,6 @@ function build(){
     const cv=new THREE.CatmullRomCurve3([V(bx+0.01,0.12,bz),V(bx,0.30,bz),V(bx+0.02,0.5,bz),V(W/2+0.14,H*0.9,zAt(H)+0.03),V(W/2+0.06,H+0.06,zAt(H)),V(W/2+0.04,H+0.04,zAt(H))]);
     model.add(new THREE.Mesh(new THREE.TubeGeometry(cv,80,0.007,10),mat.hose));
     // retorno al balde desde la parte baja del lado derecho
-    const ry=ys[0]-0.2*s;pipe(model,V(W/2,ry,zAt(ry)),V(bx-0.06,ry,bz),r*0.9,mat.pvc,false);fit(model,V(W/2,ry,zAt(ry)),[V(W/2,ry+0.1,zAt(ry+0.1)),V(W/2,ry-0.1,zAt(ry-0.1)),V(bx-0.06,ry,bz)],'tee');
   }
   scene.add(model);
   // indicadores
@@ -296,8 +301,8 @@ function build(){
     ['Tubo PVC 3" (cultivo)','4 × '+fmt(L)+' m','con '+N+' huecos de 2" cada uno'],
     ['Tapón PVC 3"','8','2 por tubo'],
     ['Adaptador terminal ½"',(cnt.term||0)+(cnt.termPie||0),(cnt.term||0)+' en los tapones + '+(cnt.termPie||0)+' como pies de las patas'],
-    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas, riostras y travesaños (en X y laterales)'],
-    ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos'],
+    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas, riostras, travesaños (en X y laterales) y drenaje'],
+    ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos y salida del drenaje a la caneca'],
     ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'salida de los travesaños (en X y laterales), diagonales y riostras'],
     ['Registro (llave de paso de bola) ½"',cnt.reg||0,'3 derecha · 2 izquierda; roscado o soldado al tubo de ½"'],
     ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
@@ -319,6 +324,7 @@ $('T').addEventListener('change',e=>{P.T=+e.target.value;build()});
 $('pl').addEventListener('change',e=>{P.plants=e.target.checked;build()});
 $('bk').addEventListener('change',e=>{P.bucket=e.target.checked;build()});
 $('rv').addEventListener('click',home);
+window.hidro={cam,ctl};
 const view=(px,py,pz)=>{cam.position.set(px,py,pz);ctl.target.set(0,0.75,0.17);ctl.update()};
 $('vf').addEventListener('click',()=>view(0,0.8,3.6));
 $('vl').addEventListener('click',()=>view(3.4,0.8,0.17));

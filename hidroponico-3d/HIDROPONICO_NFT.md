@@ -26,7 +26,7 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Ancho entre ejes de los marcos | 1,16 m |
 | Profundidad de la base | 0,34 m |
 | Volumen de los tubos llenos | ≈ 21 L |
-| Tubería de ½" de la estructura | ≈ 11,1 m |
+| Tubería de ½" de la estructura | ≈ 11,3 m |
 
 ## Medidas
 
@@ -86,9 +86,10 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 ## Sistema hidráulico
 
 - **Electrobomba sumergible PUMPOWER HJ-941**: 110–120 V / 60 Hz, 16 W, caudal máximo 800 L/h, altura máxima 1,3 m, IPX8.
-- La bomba va en el **balde** (depósito de solución nutritiva). La **manguera** sube hasta la parte alta del tubo vertical derecho.
+- La bomba va en el **balde (caneca)**, que está en el piso junto a la pata derecha. La **manguera** sube hasta la parte alta del tubo vertical derecho.
 - **Registros (llaves de paso de bola) de ½"**: 3 en el lado derecho (bajo el tubo superior, entre los tubos 1 y 2 y abajo del todo) y 2 en el izquierdo (bajo el tubo 3 y abajo del todo). Regulan el paso de agua a cada nivel y el vaciado.
-- En el modelo, el agua entra a cada tubo desde la pata derecha, lo recorre y sale por el otro extremo; el retorno vuelve al balde. (Recorrido supuesto a partir de las fotos; conviene confirmarlo.)
+- **Drenaje a la caneca**: en la pata derecha, justo encima del registro de abajo, hay una **tee**; de ella sale un **tramo corto de tubo de ½"** y luego un **codo** que apunta hacia abajo y desemboca en la caneca.
+- El agua entra a cada tubo desde la pata derecha. El recorrido completo dentro de los tubos se dedujo de las fotos; conviene confirmarlo.
 - La altura de bombeo es ≈ 1,50 m, por encima de los 1,3 m de la etiqueta, pero en el montaje real la bomba sí sube el agua hasta el tubo de arriba.
 
 ## Lista de materiales
@@ -98,11 +99,11 @@ Para abrir el visor localmente basta con abrir `index.html` en el navegador (nec
 | Tubo PVC 3" (cultivo) | 4 × 1,00 m | con 5 huecos de 2" cada uno |
 | Tapón PVC 3" | 8 | 2 por tubo |
 | Adaptador terminal ½" | 12 | 8 en los tapones + 4 como pies |
-| Tee PVC ½" | 24 | tubos, patas, riostras y travesaños |
-| Codo PVC ½" (90°) | 4 | parte alta de los marcos |
+| Tee PVC ½" | 24 | tubos, patas, riostras, travesaños y drenaje |
+| Codo PVC ½" (90°) | 5 | parte alta de los marcos y salida del drenaje a la caneca |
 | Semicodo PVC ½" (45°) | 12 | travesaños (en X y laterales), diagonales y riostras |
 | Registro (llave de paso de bola) ½" | 5 | 3 derecha · 2 izquierda |
-| Tubo PVC ½" | ≈ 11,1 m | 2 tubos de 6 m |
+| Tubo PVC ½" | ≈ 11,3 m | 2 tubos de 6 m |
 | Canastilla de 2" | 20 | una por hueco |
 | Electrobomba HJ-941 | 1 | 16 W · 800 L/h |
 | Manguera | ≈ 2 m | de la bomba a la parte alta |
