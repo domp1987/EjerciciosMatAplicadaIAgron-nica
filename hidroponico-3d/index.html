@@ -138,10 +138,9 @@ function fit(g,c,others,kind){
   const r=P.pvc/2,hub=new THREE.Mesh(new THREE.SphereGeometry(r*1.32,16,12),mat.fit);hub.position.copy(c);g.add(hub);
   for(const o of others){const d=new THREE.Vector3().subVectors(o,c).normalize();
     const k=new THREE.Mesh(new THREE.CylinderGeometry(r*1.32,r*1.32,0.038,18),mat.fit);k.position.copy(c).addScaledVector(d,0.019);k.quaternion.setFromUnitVectors(Y,d);k.castShadow=true;g.add(k)}
-  // clasificar: codo (90°) o semicodo (45°); una tee cuyo ramal no llega a 90° lleva además un semicodo
+  // una tee cuyo ramal no llega a 90° lleva además un semicodo
   const ds=others.map(o=>new THREE.Vector3().subVectors(o,c).normalize());
-  if(ds.length==2){kind=ds[0].dot(ds[1])<-0.5?'semicodo':'codo'}
-  else{
+  if(ds.length==3){
     let best=[0,1],m=2;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const d=ds[i].dot(ds[j]);if(d<m){m=d;best=[i,j]}}
     const br=ds[3-best[0]-best[1]];
     if(m>-0.9||Math.abs(br.dot(ds[best[0]]))>0.35)cnt.semicodo=(cnt.semicodo||0)+1;
@@ -181,7 +180,7 @@ function build(){
   const {L,H,D,N,T,zTop,pvc}=P,r=pvc/2,s=H/1.56,W=L+2*P.stub;
   const ys=P.levels.map(v=>v*s),rearTop=P.rearTop*s,yb=0.025;
   const zAt=y=>D-(D-zTop)*(y/H);
-  const ya=0.30*s,zR=0.03,yRB=0.13,TBy=(ya+yRB)/2,TBz=(zAt(ya)+zR)/2,RTz=zAt(rearTop)-P.rearOff;
+  const ya=0.30*s,zR=0.03,yRB=0.21,TBy=(ya+yRB)/2,TBz=(zAt(ya)+zR)/2,RTz=zAt(rearTop)-P.rearOff;
   const rz=y=>RTz+(TBz-RTz)*(rearTop-y)/(rearTop-TBy);
   for(const side of[-1,1]){
     const x=side*W/2,top=side>0?H:ys[3],LP=y=>V(x,y,zAt(y));
@@ -211,6 +210,11 @@ function build(){
     fit(model,TB,[RT,BR,RB],'tee');
     fit(model,BR,[LP(ya+0.1),LP(ya-0.1),RB],'tee');
     fit(model,RB,[BR,R0],'semicodo');
+    // travesaño lateral (paralelo al lado) en la base: tee + semicodo en cada extremo
+    const hs=0.15,TS1=LP(hs),TS2=V(x,hs,zR),S1=V(x,hs,zAt(hs)-0.045),S2=V(x,hs,zR+0.045);
+    pipe(model,TS1,S1,r,mat.pvc);pipe(model,S1,S2,r,mat.pvc);pipe(model,S2,TS2,r,mat.pvc);
+    fit(model,TS1,[LP(hs+0.1),LP(hs-0.1),S1],'tee');fit(model,TS2,[RB,R0,S2],'tee');
+    fit(model,S1,[TS1,S2],'semicodo');fit(model,S2,[S1,TS2],'semicodo');
     const dy=side<0?0.42*s:1.20*s;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?1.20*s:0.42*s,rz(side<0?1.20*s:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
@@ -289,9 +293,9 @@ function build(){
     ['Tubo PVC 3" (cultivo)','4 × '+fmt(L)+' m','con '+N+' huecos de 2" cada uno'],
     ['Tapón PVC 3"','8','2 por tubo'],
     ['Adaptador terminal ½"',(cnt.term||0)+(cnt.termPie||0),(cnt.term||0)+' en los tapones + '+(cnt.termPie||0)+' como pies de las patas'],
-    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas, riostras y travesaños'],
+    ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas, riostras y travesaños (en X y laterales)'],
     ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos'],
-    ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'salida de los travesaños en las patas, diagonales y riostras'],
+    ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'salida de los travesaños (en X y laterales), diagonales y riostras'],
     ['Registro (llave de paso de bola) ½"',cnt.reg||0,'3 derecha · 2 izquierda; roscado o soldado al tubo de ½"'],
     ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
     ['Canastilla de 2"',4*N,'una por hueco'],
