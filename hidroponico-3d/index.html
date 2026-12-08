@@ -61,7 +61,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <h2>Medidas</h2>
     <div class="row"><label for="L">Largo del tubo de cultivo</label><output id="oL"></output><input type="range" id="L" min="0.5" max="2.0" step="0.01" value="1.00"></div>
     <div class="row"><label for="H">Altura total</label><output id="oH"></output><input type="range" id="H" min="1.0" max="2.0" step="0.01" value="1.56"></div>
-    <div class="row"><label for="D">Profundidad de la base</label><output id="oD"></output><input type="range" id="D" min="0.4" max="1.0" step="0.01" value="0.68"></div>
+    <div class="row"><label for="D">Profundidad de la base</label><output id="oD"></output><input type="range" id="D" min="0.2" max="1.0" step="0.01" value="0.34"></div>
     <div class="row"><label for="N">Huecos por tubo</label><output id="oN"></output><input type="range" id="N" min="3" max="8" step="1" value="5"></div>
     <div class="row"><label for="T">Diámetro del tubo</label>
       <select id="T"><option value="0.0635">2" (64 mm)</option><option value="0.0889" selected>3" (89 mm)</option><option value="0.114">4" (114 mm)</option></select></div>
@@ -100,7 +100,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const $=id=>document.getElementById(id);
 const fig=$('fig');
-const P={L:1.00,H:1.56,D:0.50,N:5,T:0.0889,zTop:0.10,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.05,plants:true,bucket:true};
+const P={L:1.00,H:1.56,D:0.34,N:5,T:0.0889,zTop:0.05,rearTop:1.27,levels:[0.36,0.73,1.10,1.48],pvc:0.0213,stub:0.08,plants:true,bucket:true};
 const fmt=v=>v.toFixed(2).replace('.',',');
 
 const scene=new THREE.Scene();
@@ -109,7 +109,7 @@ const ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuff
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;
 fig.appendChild(ren.domElement);$('load').remove();
 const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.target.set(0,0.75,0.3);
-const home=()=>{cam.position.set(2.5,1.7,3.1);ctl.target.set(0.1,0.7,0.35);ctl.update()};home();
+const home=()=>{cam.position.set(2.5,1.7,3.1);ctl.target.set(0.1,0.7,0.2);ctl.update()};home();
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a62,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(2,4,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2});scene.add(sun);
@@ -210,14 +210,14 @@ function build(){
   $('sL').textContent=fmt(pvcLen);
   $('sV').textContent=(4*Math.PI*(R*0.94)**2*Lt*1000).toFixed(0);
   $('sX').textContent=fmt(Math.hypot(W,D-0.02));
-  const lift=H+0.04-0.10;$('sA').textContent=fmt(lift);
-  $('hyd').innerHTML=lift>1.3?`<b style="color:#c0392b">Ojo:</b> la bomba HJ-941 sube como máximo 1,30 m y con caudal casi nulo; la salida superior está a ${fmt(lift)} m sobre la bomba. El tubo de arriba recibiría poca o ninguna agua.`:`La altura a vencer (${fmt(lift)} m) está por debajo del máximo de la bomba (1,30 m), pero con menos caudal que los 800 L/h nominales.`;
+  const lift=H+0.04-0.10;$('sA').textContent=fmt(lift);$('sA').nextElementSibling.textContent='altura de bombeo (m), funciona';
+  $('hyd').textContent='La etiqueta de la HJ-941 indica 1,30 m de altura máxima, pero en el montaje real la bomba sí sube el agua hasta el tubo de arriba.';
   ['L','H','D'].forEach(k=>$('o'+k).textContent=fmt(P[k])+' m');$('oN').textContent=N;
   const rows=[
     ['Largo del tubo de cultivo (con tapas)',fmt(L)+' m','ok'],
     ['Ancho entre ejes de los marcos',fmt(W)+' m','est'],
     ['Altura total (riser derecho)',fmt(H)+' m','ok'],
-    ['Profundidad de la base (deducida de la X de 1,21 m)',fmt(D)+' m','est'],
+    ['Profundidad de la base (hacia atrás)',fmt(D)+' m','ok'],
     ['Diagonal de la cruz en X (base)',fmt(Math.hypot(W,D-0.02))+' m','ok'],
     ['Diagonal trasera',fmt(Math.hypot(W,0.78*s))+' m','ok'],
     ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','est'],
