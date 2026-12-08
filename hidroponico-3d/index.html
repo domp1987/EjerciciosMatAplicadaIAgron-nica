@@ -156,10 +156,16 @@ function terminal(g,x,y,z,sd){
   cnt.term=(cnt.term||0)+1;
 }
 
-function valve(g,x,y,z,m,side){
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(P.pvc*0.9,P.pvc*0.9,0.05,16),mat.pvc);b.position.set(x,y,z);g.add(b);
-  const h=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.014,0.05),m);h.position.set(x+side*0.0,y,z+0.04);g.add(h);
-  const k=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.02,12),m);k.rotation.x=Math.PI/2;k.position.set(x,y,z+0.02);g.add(k);
+// registro (llave de paso de bola) de ½": alineado con el tubo, manija hacia afuera
+function valve(g,c,up,m,side){
+  const r=P.pvc/2,d=new THREE.Vector3().subVectors(up,c).normalize(),q=new THREE.Quaternion().setFromUnitVectors(Y,d);
+  const part=(geo,mt,off)=>{const o=new THREE.Mesh(geo,mt);o.quaternion.copy(q);o.position.copy(c).addScaledVector(d,off);o.castShadow=true;g.add(o);return o};
+  part(new THREE.CylinderGeometry(r*1.45,r*1.45,0.085,18),mat.fit,0);        // cuerpo con dos bocas de ½"
+  part(new THREE.CylinderGeometry(r*1.75,r*1.75,0.012,6),mat.fit,0.036);     // tuercas
+  part(new THREE.CylinderGeometry(r*1.75,r*1.75,0.012,6),mat.fit,-0.036);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(r*1.9,18,14),mat.fit);ball.position.copy(c);g.add(ball);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.005,0.03,10),mat.fit);stem.rotation.z=Math.PI/2;stem.position.copy(c).add(new THREE.Vector3(side*(r*1.9+0.012),0,0));g.add(stem);
+  const lev=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.016,0.075),m);lev.position.copy(c).add(new THREE.Vector3(side*(r*1.9+0.03),0,0.015));lev.castShadow=true;g.add(lev);
 }
 
 function build(){
@@ -194,7 +200,7 @@ function build(){
     const dy=side<0?0.42*s:1.20*s;fit(model,RP(dy),[RP(dy+0.1),RP(dy-0.1),V(-x,side<0?1.20*s:0.42*s,rz(side<0?1.20*s:0.42*s))],'tee');
     // registros (llaves de paso): 3 a la derecha, 2 a la izquierda
     const vs=side>0?[[ys[3]-0.09*s,mat.red],[ys[1]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]]:[[ys[2]-0.10*s,mat.red],[ys[0]-0.11*s,mat.blue]];
-    vs.forEach(([vy,vm])=>valve(model,x,vy,zAt(vy),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
+    vs.forEach(([vy,vm])=>valve(model,LP(vy),LP(vy+0.1),vm,side));cnt.reg=(cnt.reg||0)+vs.length;
   }
   // diagonal trasera y cruz de la base
   pipe(model,V(-W/2,0.42*s,rz(0.42*s)),V(W/2,1.20*s,rz(1.20*s)),r,mat.pvc);
@@ -274,7 +280,7 @@ function build(){
     ['Tee PVC ½"',cnt.tee||0,'derivaciones a tubos, patas y riostras'],
     ['Codo PVC ½" (90°)',cnt.codo||0,'parte alta de los marcos'],
     ['Semicodo PVC ½" (45°)',cnt.semicodo||0,'uniones inclinadas: diagonales, riostras y pies'],
-    ['Registro (llave de paso) ½"',cnt.reg||0,'3 derecha · 2 izquierda'],
+    ['Registro (llave de paso de bola) ½"',cnt.reg||0,'3 derecha · 2 izquierda; roscado o soldado al tubo de ½"'],
     ['Tubo PVC ½"','≈ '+fmt(len)+' m',b6+' tubo'+(b6>1?'s':'')+' de 6 m'],
     ['Canastilla de 2"',4*N,'una por hueco'],
     ['Electrobomba HJ-941','1','16 W · 800 L/h'],
