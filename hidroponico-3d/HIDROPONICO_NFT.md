@@ -91,7 +91,7 @@ Visto de lado, cada marco es un **triángulo**: pata delantera inclinada, traves
 ## Sistema hidráulico
 
 - **Electrobomba sumergible PUMPOWER HJ-941**: 110–120 V / 60 Hz, 16 W, caudal máximo 800 L/h, altura máxima 1,3 m, IPX8.
-- **Módulo de control IoT (en integración)**: un **ESP32** con **relé** encenderá y apagará la electrobomba de forma remota y programada. Aún no está dibujado en el modelo 3D.
+- **Módulo de control IoT (en integración)**: un **interruptor inteligente Wi-Fi Mini Smart Switch RMW002** (802.11 b/g/n, 100–240 V CA, 16 A máx.) encenderá y apagará la electrobomba desde el celular y con horarios programados. Conexión: red a **L-In / N-In**, bomba a **L-Out / N-Out**; **S1 / S2** para un interruptor de pared opcional. Aún no está dibujado en el modelo 3D.
 - La bomba va en el **balde (caneca)** de 29 cm de alto, que está en el piso junto a la pata derecha. La **manguera** sube hasta la parte alta del tubo vertical derecho.
 - **Registros (llaves de paso de bola) de ½"**: 3 en el lado derecho (bajo el tubo superior, entre los tubos 1 y 2 y abajo del todo) y 2 en el izquierdo (bajo el tubo 3 y abajo del todo). Regulan el paso de agua a cada nivel y el vaciado.
 - **Drenaje a la caneca**: en la pata derecha, justo encima del registro de abajo, hay una **tee**; de ella sale un **tramo corto de tubo de ½"** y luego un **codo** que apunta hacia abajo y desemboca en la caneca.
@@ -112,7 +112,7 @@ Visto de lado, cada marco es un **triángulo**: pata delantera inclinada, traves
 | Tubo PVC ½" | ≈ 11,4 m | 2 tubos de 6 m |
 | Canastilla de 2" | 20 | una por hueco |
 | Electrobomba HJ-941 | 1 | 16 W · 800 L/h |
-| Placa ESP32 + módulo relé | 1 | control IoT de la bomba (en integración) |
+| Interruptor inteligente Wi-Fi RMW002 | 1 | control IoT de la bomba, 16 A (en integración) |
 | Manguera | ≈ 2 m | de la bomba a la parte alta |
 | Balde (caneca) | 1 | 29 cm de alta; depósito de solución nutritiva |
 
