@@ -53,7 +53,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <header>
   <h1>Hidropónico NFT de 4 niveles en PVC</h1>
-  <p>Modelo 3D a partir de las fotos y medidas anotadas. Gira, acerca y ajusta las medidas; las marcadas como <em>estimadas</em> están pendientes de confirmar.</p>
+  <p>Modelo 3D a partir de las fotos y medidas anotadas. Gira, acerca, cambia de vista y ajusta las medidas principales; el modelo y la lista de materiales se recalculan solos.</p>
 </header>
 <main>
   <div class="fig" id="fig"><div id="load">Cargando modelo 3D…</div><span class="hint">Arrastra para girar · rueda o pellizco para acercar</span></div>
@@ -66,14 +66,14 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="row"><label for="T">Diámetro del tubo</label>
       <select id="T"><option value="0.0635">2" (64 mm)</option><option value="0.0889" selected>3" (89 mm)</option><option value="0.114">4" (114 mm)</option></select></div>
     <label class="chk"><input type="checkbox" id="pl" checked> Mostrar plantas</label>
-    <label class="chk"><input type="checkbox" id="bk" checked> Mostrar balde, bomba y manguera</label>
+    <label class="chk"><input type="checkbox" id="bk" checked> Mostrar caneca, bomba y manguera</label>
     <div class="stats">
       <div class="stat"><b id="sP">20</b><span>sitios de cultivo</span></div>
       <div class="stat"><b id="sL">–</b><span>PVC estructura (m)</span></div>
       <div class="stat"><b id="sV">–</b><span>litros si tubos llenos</span></div>
       <div class="stat"><b id="sX">1,21</b><span>diagonal base en X (m)</span></div>
-      <div class="stat"><b id="sA">–</b><span>altura a vencer (m)</span></div>
-      <div class="stat"><b id="sB">1,30</b><span>H máx. de la bomba (m)</span></div>
+      <div class="stat"><b id="sA">–</b><span>altura total (m)</span></div>
+      <div class="stat"><b id="sB">5</b><span>registros de ½"</span></div>
     </div>
     <div class="btns">
       <button class="pri" id="stl">Descargar STL</button>
@@ -279,19 +279,19 @@ function build(){
   $('sL').textContent=fmt(pvcLen);
   $('sV').textContent=(4*Math.PI*(R*0.94)**2*Lt*1000).toFixed(0);
   $('sX').textContent=fmt(Math.hypot(W,D-0.02));
-  const lift=H+0.04-0.10;$('sA').textContent=fmt(lift);$('sA').nextElementSibling.textContent='altura de bombeo (m), funciona';
-  $('hyd').textContent='La etiqueta de la HJ-941 indica 1,30 m de altura máxima, pero en el montaje real la bomba sí sube el agua hasta el tubo de arriba.';
+  $('sA').textContent=fmt(H);
+  $('hyd').textContent='La electrobomba HJ-941 sube la solución desde la caneca hasta el tubo superior y el drenaje la devuelve a la caneca. Un interruptor inteligente Wi-Fi (RMW002) la enciende y apaga desde el celular.';
   ['L','H','D'].forEach(k=>$('o'+k).textContent=fmt(P[k])+' m');$('oN').textContent=N;
   const rows=[
     ['Largo del tubo de cultivo (con tapas)',fmt(L)+' m','ok'],
-    ['Ancho entre ejes de los marcos',fmt(W)+' m','est'],
+    ['Ancho entre ejes de los marcos',fmt(W)+' m','calc'],
     ['Altura total (riser derecho)',fmt(H)+' m','ok'],
     ['Profundidad de la base (hacia atrás)',fmt(D)+' m','ok'],
     ['Diagonal de la cruz en X (base)',fmt(Math.hypot(W,D-0.02))+' m','ok'],
     ['Diagonal trasera',fmt(Math.hypot(W,dHi-0.42*s))+' m','ok'],
-    ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','ok'],
-    ['Unión de la pata trasera',fmt(rearTop)+' m','est'],
-    ['Diámetro del tubo de cultivo',({0.0635:'2"',0.0889:'3"',0.114:'4"'}[T]||'')+' ('+(T*1000).toFixed(0)+' mm)',T==0.0889?'ok':'est'],
+    ['Altura de los tubos (eje), de abajo arriba',ys.map(fmt).join(' · ')+' m','fot'],
+    ['Unión de la pata trasera',fmt(rearTop)+' m','calc'],
+    ['Diámetro del tubo de cultivo',({0.0635:'2"',0.0889:'3"',0.114:'4"'}[T]||'')+' ('+(T*1000).toFixed(0)+' mm)',T==0.0889?'ok':'aj'],
     ['Huecos por tubo',N+' de 2" (51 mm)','ok'],
     ['Registros (llaves de paso)','3 a la derecha · 2 a la izquierda','ok'],
     ['PVC de la estructura','½" (21 mm)','ok'],
@@ -311,10 +311,11 @@ function build(){
     ['Canastilla de 2"',4*N,'una por hueco'],
     ['Electrobomba HJ-941','1','16 W · 800 L/h'],
     ['Manguera','≈ 2 m','de la bomba a la parte alta'],
-    ['Balde','1','depósito de solución nutritiva'],
+    ['Interruptor inteligente Wi-Fi RMW002','1','control IoT de la bomba, 16 A'],
+    ['Caneca','1','29 cm de alta; depósito de solución nutritiva'],
   ];
   $('bom').innerHTML=bom.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-  $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td><span class="tag ${r[2]}">${r[2]=='ok'?'según fotos':'estimada'}</span></td></tr>`).join('');
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td><span class="tag ${r[2]=='ok'?'ok':'est'}">${({ok:'medida',fot:'según fotos',calc:'calculada',aj:'ajustada en el visor'})[r[2]]}</span></td></tr>`).join('');
 }
 
 function size(){const w=fig.clientWidth,h=fig.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
